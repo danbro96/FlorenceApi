@@ -1,11 +1,11 @@
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 WORKDIR /src
 COPY src/FlorenceApi/FlorenceApi.csproj src/FlorenceApi/
 RUN dotnet restore src/FlorenceApi/FlorenceApi.csproj
 COPY src/FlorenceApi/ src/FlorenceApi/
 RUN dotnet publish src/FlorenceApi/FlorenceApi.csproj -c Release -o /out --no-restore
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
+FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS runtime
 RUN apt-get update \
  && apt-get install -y --no-install-recommends ca-certificates curl \
  && rm -rf /var/lib/apt/lists/*

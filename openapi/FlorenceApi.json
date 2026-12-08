@@ -1,5 +1,5 @@
 {
-  "openapi": "3.1.1",
+  "openapi": "3.2.0",
   "info": {
     "title": "FlorenceApi",
     "description": "Self-hosted image recognition API powered by Microsoft Florence-2 (OpenVINO/Intel Arc). All requests are JSON with the image base64-encoded in the body. Authenticate by sending your key in the `X-API-Key` header.",
@@ -1006,9 +1006,6 @@
   },
   "tags": [
     {
-      "name": "Meta"
-    },
-    {
       "name": "Captions"
     },
     {
@@ -1016,6 +1013,9 @@
     },
     {
       "name": "Grounding"
+    },
+    {
+      "name": "Meta"
     },
     {
       "name": "OCR"
