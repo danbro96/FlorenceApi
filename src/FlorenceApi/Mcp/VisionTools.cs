@@ -22,7 +22,7 @@ public sealed class VisionTools
 
     public VisionTools(RecognitionHandler handler) => _handler = handler;
 
-    [McpServerTool(Name = "ocr")]
+    [McpServerTool(Name = "ocr", UseStructuredContent = true)]
     [Description("Extract all readable text from an image as plain text, in reading order.")]
     public Task<OcrResult> Ocr(
         [Description("The image as base64 (a bare base64 string or a data: URL).")] string image,
@@ -30,7 +30,7 @@ public sealed class VisionTools
         CancellationToken ct = default) =>
         Unwrap(_handler.OcrAsync(new OcrRequest { Image = image, MediaType = mediaType }, ct));
 
-    [McpServerTool(Name = "ocr_regions")]
+    [McpServerTool(Name = "ocr_regions", UseStructuredContent = true)]
     [Description("Extract text with per-region geometry: rotated quad, bounding box, rotation degrees, and confidence.")]
     public Task<OcrRegionsResult> OcrRegions(
         [Description("The image as base64 (a bare base64 string or a data: URL).")] string image,
@@ -38,7 +38,7 @@ public sealed class VisionTools
         CancellationToken ct = default) =>
         Unwrap(_handler.OcrRegionsAsync(new OcrRequest { Image = image, MediaType = mediaType }, ct));
 
-    [McpServerTool(Name = "caption")]
+    [McpServerTool(Name = "caption", UseStructuredContent = true)]
     [Description("Describe an image in natural language. detail = Short, Detailed, or MoreDetailed.")]
     public Task<CaptionResult> Caption(
         [Description("The image as base64 (a bare base64 string or a data: URL).")] string image,
@@ -47,7 +47,7 @@ public sealed class VisionTools
         CancellationToken ct = default) =>
         Unwrap(_handler.CaptionAsync(new CaptionRequest { Image = image, MediaType = mediaType, Detail = detail }, ct));
 
-    [McpServerTool(Name = "detect")]
+    [McpServerTool(Name = "detect", UseStructuredContent = true)]
     [Description("Detect objects and return boxes + labels. variant = Od (COCO objects), Dense (dense region captions), or Proposal (class-agnostic regions).")]
     public Task<DetectionResult> Detect(
         [Description("The image as base64 (a bare base64 string or a data: URL).")] string image,
@@ -56,7 +56,7 @@ public sealed class VisionTools
         CancellationToken ct = default) =>
         Unwrap(_handler.DetectAsync(new DetectionRequest { Image = image, MediaType = mediaType, Variant = variant }, ct));
 
-    [McpServerTool(Name = "ground")]
+    [McpServerTool(Name = "ground", UseStructuredContent = true)]
     [Description("Locate the noun phrases of a caption in the image (phrase grounding): returns a box per phrase.")]
     public Task<DetectionResult> Ground(
         [Description("The image as base64 (a bare base64 string or a data: URL).")] string image,
@@ -65,7 +65,7 @@ public sealed class VisionTools
         CancellationToken ct = default) =>
         Unwrap(_handler.GroundAsync(new GroundingRequest { Image = image, MediaType = mediaType, Text = text }, ct));
 
-    [McpServerTool(Name = "segment")]
+    [McpServerTool(Name = "segment", UseStructuredContent = true)]
     [Description("Segment the region matching a free-form phrase (referring-expression segmentation): returns polygon masks.")]
     public Task<SegmentationResult> Segment(
         [Description("The image as base64 (a bare base64 string or a data: URL).")] string image,
