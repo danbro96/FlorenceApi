@@ -102,7 +102,9 @@ dotnet test tests/FlorenceApi.IntegrationTests              # in-process, no wor
 
 Pull requests run unit tests (integration with the `integration` label); pushes to `main` run both before publishing images. CI also syntax-checks the worker.
 
-## Third-party licenses
+## License
+
+MIT, see [LICENSE](LICENSE). Third-party:
 
 - Florence-2 model: MIT (Microsoft).
 - `florence-worker/ov_florence2_helper.py`: vendored from [openvino_notebooks](https://github.com/openvinotoolkit/openvino_notebooks), Apache-2.0.
