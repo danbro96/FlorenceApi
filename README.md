@@ -90,6 +90,7 @@ CI publishes `danbro96/florence-api` and `danbro96/florence-worker`: `latest` fr
 
 - The worker needs `/dev/dri` and the host's `render` group (`getent group render | cut -d: -f3`) to use an Intel GPU.
 - The first start converts the model, so the worker's health check allows 10 minutes. Mount the cache to keep the converted model across restarts.
+- The API joins an external network shared with your OTLP collector (`TELEMETRY_NETWORK`, default `telemetry`); create it first with `docker network create telemetry`.
 - TLS terminates upstream; both containers serve plain HTTP.
 
 ## Tests

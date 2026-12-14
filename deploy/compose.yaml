@@ -15,7 +15,7 @@ services:
       Florence__RequestTimeoutSeconds: ${REQUEST_TIMEOUT:-60}
       Auth__ApiKeys__0__Key: ${FLORENCE_API_KEY:?required}
       Auth__ApiKeys__0__Name: ${FLORENCE_API_KEY_NAME:-prod}
-      Auth__AllowedOrigins__0: ${ALLOWED_ORIGIN:-https://vision-api.lupira.com}
+      Auth__AllowedOrigins__0: ${ALLOWED_ORIGIN:-}
       RateLimit__RequestsPerMinute: ${RATE_LIMIT:-60}
       OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
       OTEL_EXPORTER_OTLP_PROTOCOL: ${OTEL_EXPORTER_OTLP_PROTOCOL:-http/protobuf}
@@ -36,7 +36,7 @@ services:
     restart: unless-stopped
     networks:
       - default
-      - medelynas_telemetry
+      - telemetry
 
   florence-worker:
     image: danbro96/florence-worker:${IMAGE_TAG:-latest}
@@ -48,7 +48,9 @@ services:
       - "${RENDER_GID:-993}"
     environment:
       MODEL_ID: ${MODEL_ID:-microsoft/Florence-2-base-ft}
+      MODEL_REVISION: ${MODEL_REVISION:-main}
       MODEL_DIR: /cache/florence-ov
+      MAX_IMAGE_BYTES: ${MAX_IMAGE_BYTES:-8388608}
       DEVICE: ${DEVICE:-}
     volumes:
       - ${CACHE_DIR:-./cache}:/cache
@@ -65,6 +67,6 @@ services:
 networks:
   default:
     driver: bridge
-  medelynas_telemetry:
+  telemetry:
     external: true
-    name: medelynas_telemetry
+    name: ${TELEMETRY_NETWORK:-telemetry}
