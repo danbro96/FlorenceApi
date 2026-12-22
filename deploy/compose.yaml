@@ -2,9 +2,9 @@
 # Every host, port, GID, and URL below is an overridable ${VAR:-default} sample from the maintainer's
 # deployment — override them for your environment (see deploy/.env.example). Values marked :?required must be set.
 #
-# The .NET frontend serves REST (public, via the Cloudflare Tunnel) AND an agent MCP surface at /mcp
-# (LAN/WireGuard-only). The Cloudflare Tunnel ingress MUST NOT route /mcp — the app 404s any /mcp
-# request carrying Cloudflare edge headers as a backstop (UseMcpLanOnly).
+# The .NET frontend serves REST and an agent MCP surface at /mcp to allowlisted services on the LAN.
+# A public tunnel or proxy MUST NOT route /mcp — the app 404s any /mcp request carrying edge headers
+# as a backstop (UseLanOnlySurfaces).
 services:
   florence-api:
     image: danbro96/florence-api:${IMAGE_TAG:-latest}
@@ -13,11 +13,11 @@ services:
       Florence__WorkerUrl: http://florence-worker:9000
       Florence__MaxImageBytes: ${MAX_IMAGE_BYTES:-8388608}
       Florence__RequestTimeoutSeconds: ${REQUEST_TIMEOUT:-60}
-      Auth__ApiKeys__0__Key: ${FLORENCE_API_KEY:?required}
-      Auth__ApiKeys__0__Name: ${FLORENCE_API_KEY_NAME:-prod}
-      Auth__AllowedOrigins__0: ${ALLOWED_ORIGIN:-}
+      Auth__Service__Authority: ${AUTH_AUTHORITY:?required}
+      Auth__Service__Audience: ${AUTH_AUDIENCE:-lupira-vision}
+      Auth__Service__AllowedClients__0: ${SERVICE_CLIENT_0:?required}
       RateLimit__RequestsPerMinute: ${RATE_LIMIT:-60}
-      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:?required}
       OTEL_EXPORTER_OTLP_PROTOCOL: ${OTEL_EXPORTER_OTLP_PROTOCOL:-http/protobuf}
       OTEL_EXPORTER_OTLP_HEADERS: ${OTEL_EXPORTER_OTLP_HEADERS:-}
       OTEL_METRIC_EXPORT_INTERVAL: ${OTEL_METRIC_EXPORT_INTERVAL:-300000}

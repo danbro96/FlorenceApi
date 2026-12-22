@@ -2,7 +2,7 @@
   "openapi": "3.2.0",
   "info": {
     "title": "FlorenceApi",
-    "description": "Self-hosted image recognition API powered by Microsoft Florence-2 (OpenVINO/Intel Arc). All requests are JSON with the image base64-encoded in the body. Authenticate by sending your key in the `X-API-Key` header.",
+    "description": "Self-hosted image recognition API powered by Microsoft Florence-2 (OpenVINO/Intel Arc). All requests are JSON with the image base64-encoded in the body.",
     "version": "v1"
   },
   "paths": {
@@ -45,6 +45,16 @@
               }
             }
           },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal server error",
             "content": {
@@ -58,7 +68,7 @@
         },
         "security": [
           {
-            "ApiKey": [ ]
+            "Bearer": [ ]
           }
         ]
       }
@@ -132,6 +142,16 @@
               }
             }
           },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal server error",
             "content": {
@@ -145,7 +165,7 @@
         },
         "security": [
           {
-            "ApiKey": [ ]
+            "Bearer": [ ]
           }
         ]
       }
@@ -219,6 +239,16 @@
               }
             }
           },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal server error",
             "content": {
@@ -232,7 +262,7 @@
         },
         "security": [
           {
-            "ApiKey": [ ]
+            "Bearer": [ ]
           }
         ]
       }
@@ -306,6 +336,16 @@
               }
             }
           },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal server error",
             "content": {
@@ -319,7 +359,7 @@
         },
         "security": [
           {
-            "ApiKey": [ ]
+            "Bearer": [ ]
           }
         ]
       }
@@ -393,6 +433,16 @@
               }
             }
           },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal server error",
             "content": {
@@ -406,7 +456,7 @@
         },
         "security": [
           {
-            "ApiKey": [ ]
+            "Bearer": [ ]
           }
         ]
       }
@@ -480,6 +530,16 @@
               }
             }
           },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal server error",
             "content": {
@@ -493,7 +553,7 @@
         },
         "security": [
           {
-            "ApiKey": [ ]
+            "Bearer": [ ]
           }
         ]
       }
@@ -567,6 +627,16 @@
               }
             }
           },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal server error",
             "content": {
@@ -580,7 +650,7 @@
         },
         "security": [
           {
-            "ApiKey": [ ]
+            "Bearer": [ ]
           }
         ]
       }
@@ -919,11 +989,9 @@
             ]
           },
           "status": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
             "type": [
               "null",
-              "integer",
-              "string"
+              "integer"
             ],
             "format": "int32"
           },
@@ -938,8 +1006,15 @@
               "null",
               "string"
             ]
+          },
+          "traceId": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
-        }
+        },
+        "description": "RFC 9457 problem details."
       },
       "SegmentationRequest": {
         "required": [
@@ -996,11 +1071,11 @@
       }
     },
     "securitySchemes": {
-      "ApiKey": {
-        "type": "apiKey",
-        "description": "API key. Send in the X-API-Key header.",
-        "name": "X-API-Key",
-        "in": "header"
+      "Bearer": {
+        "type": "http",
+        "description": "Authentik client-credentials token for an allowlisted Lupira service. Send as `Authorization: Bearer <token>`.",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
       }
     }
   },

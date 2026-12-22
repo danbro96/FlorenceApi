@@ -3,7 +3,7 @@
 Self-hosted image-recognition API around Microsoft [Florence-2](https://huggingface.co/microsoft/Florence-2-base-ft): captions, object detection, phrase grounding, segmentation and OCR, over REST and MCP.
 
 Two containers:
-- **florence-api** (.NET 11): the public surface. API-key auth, per-key rate limit, input validation, OpenAPI + Scalar, health probes, OpenTelemetry. Forwards each request to the worker.
+- **florence-api** (.NET 11): the service surface. Service-token auth, per-caller rate limit, input validation, OpenAPI + Scalar, health probes, OpenTelemetry. Forwards each request to the worker.
 - **florence-worker** (Python, FastAPI): loads Florence-2, converts it to OpenVINO on first start, and runs inference on the first Intel GPU it finds, else on the CPU.
 
 ## Endpoints
@@ -22,7 +22,7 @@ Every request is JSON with the image base64-encoded (a bare string or a `data:` 
 
 ```bash
 curl -X POST http://localhost:8080/captions \
-  -H "X-API-Key: <key>" \
+  -H "Authorization: Bearer <token>" \
   -H "content-type: application/json" \
   -d "{\"image\":\"$(base64 -w0 photo.jpg)\",\"media_type\":\"image/jpeg\",\"detail\":\"detailed\"}"
 ```
@@ -35,7 +35,7 @@ Anonymous: `/livez`, `/readyz` (pings the worker), `/openapi/v1.json`, `/scalar`
 
 `/mcp` (Streamable HTTP) exposes the same operations as tools for AI agents: `caption`, `detect`, `ground`, `segment`, `ocr`, `ocr_regions`. They call the same handler as REST and return structured content with declared output schemas. A call with an argument name the tool doesn't declare is rejected.
 
-`/mcp` uses the same API key. It is meant for the local network only: a request carrying Cloudflare edge headers (`CF-Ray`, `CF-Connecting-IP`) gets `404`, so don't route `/mcp` through a public tunnel.
+`/mcp` takes the same service token. It is meant for the local network only: a request carrying edge headers (`CF-Ray`, `CF-Connecting-IP`, `X-Forwarded-For`) gets `404`, so don't route `/mcp` through a public tunnel or proxy.
 
 ## Quick start (local)
 
@@ -48,18 +48,21 @@ docker run --rm -p 9000:9000 -v ./cache:/cache --device /dev/dri florence-worker
 dotnet run --project src/FlorenceApi
 ```
 
-Drop `--device /dev/dri` to run on the CPU. The dev API key in `appsettings.json` is `REPLACE_ME_DEV_ONLY_64HEX`; change it before exposing the service.
+Drop `--device /dev/dri` to run on the CPU. In Development, send `X-Dev-Service: <name>` in place of a token.
 
 ## Auth & rate limits
 
-Send the key in `X-API-Key` (or `?api_key=`). Keys live in `Auth:ApiKeys`; in production set them by env:
+Every recognition call and `/mcp` sends `Authorization: Bearer <token>`: an OIDC client-credentials token with audience `Auth:Service:Audience` from a client in `Auth:Service:AllowedClients`:
 
 ```
-Auth__ApiKeys__0__Key=$(openssl rand -hex 32)
-Auth__ApiKeys__0__Name=prod
+Auth__Service__Authority=https://auth.example.com/application/o/lupira-vision/
+Auth__Service__Audience=lupira-vision
+Auth__Service__AllowedClients__0=<client id>
 ```
 
-The rate limit is a token bucket of `RateLimit:RequestsPerMinute` (default 60), per key name, or per IP for anonymous calls.
+Without `Auth:Service`, every call outside Development is `401`.
+
+The rate limit is a token bucket per caller (client id, else IP): `RateLimit:RequestsPerMinute` (default 60), overridden per caller by `RateLimit:Clients:<id>`.
 
 ## Configuration
 
@@ -70,9 +73,8 @@ API (env vars use `__` as the section delimiter):
 | `Florence:WorkerUrl` | `http://localhost:9000` | Worker base URL |
 | `Florence:MaxImageBytes` | `8388608` | Larger images get `413` |
 | `Florence:RequestTimeoutSeconds` | `60` | Worker call timeout, then `504` |
-| `Auth:AllowedOrigins` | `[]` | CORS allow-list; empty = off |
 | `Depz:ProbeKey` | empty | Enables `/depz`, a dependency report read with `X-Probe-Key` |
-| `OTEL_EXPORTER_OTLP_ENDPOINT` | empty | OTLP traces, metrics and logs; empty = off |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | empty | OTLP traces, metrics and logs; required outside Development |
 
 Worker:
 

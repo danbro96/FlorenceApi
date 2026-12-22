@@ -1,7 +1,9 @@
+# syntax=docker/dockerfile:1
 FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 WORKDIR /src
+COPY nuget.config Directory.Build.props ./
 COPY src/FlorenceApi/FlorenceApi.csproj src/FlorenceApi/
-RUN dotnet restore src/FlorenceApi/FlorenceApi.csproj
+RUN --mount=type=secret,id=packages_token,env=PACKAGES_TOKEN dotnet restore src/FlorenceApi/FlorenceApi.csproj
 COPY src/FlorenceApi/ src/FlorenceApi/
 RUN dotnet publish src/FlorenceApi/FlorenceApi.csproj -c Release -o /out --no-restore
 

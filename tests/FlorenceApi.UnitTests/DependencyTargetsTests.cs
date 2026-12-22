@@ -1,5 +1,6 @@
 using FlorenceApi.Dependencies;
 using FlorenceApi.Services;
+using Lupira.Depz;
 using Xunit;
 
 namespace FlorenceApi.UnitTests;

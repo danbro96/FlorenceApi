@@ -4,7 +4,7 @@ using Xunit;
 namespace FlorenceApi.IntegrationTests;
 
 /// <summary>Boot smoke: the .NET app starts in-process, serves health + OpenAPI anonymously, and gates the
-/// recognition surface behind the X-API-Key scheme.</summary>
+/// recognition surface behind the service policy.</summary>
 public sealed class SmokeTests(FlorenceApiTestFactory factory) : IClassFixture<FlorenceApiTestFactory>
 {
     [Fact]
@@ -22,7 +22,7 @@ public sealed class SmokeTests(FlorenceApiTestFactory factory) : IClassFixture<F
     }
 
     [Fact]
-    public async Task Options_without_an_api_key_is_unauthorized()
+    public async Task Options_without_a_token_is_unauthorized()
     {
         var resp = await factory.CreateClient().GetAsync("/options");
         Assert.Equal(HttpStatusCode.Unauthorized, resp.StatusCode);
